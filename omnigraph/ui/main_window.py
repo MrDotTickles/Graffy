@@ -5,6 +5,7 @@ Property Inspector dock, plotting actions, fitting wizards, and sample datasets.
 """
 
 import os
+import re
 import inspect
 import uuid
 from pathlib import Path
@@ -2353,6 +2354,8 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Choose Data to Plot", "Select at least one Y column to create a chart.")
             return
 
+        target_y_indices = [y for _, y in pairs]
+
         graph_title = f"Figure {len(self.project.graphs) + 1} ({layout_mode})"
         graph = GraphModel(title=graph_title, plot_type="line_symbol", layout_mode=layout_mode, sync_axes=True)
 
@@ -2392,6 +2395,7 @@ class MainWindow(QMainWindow):
                     source_sheet=base_curve.source_sheet,
                     x_col_idx=base_curve.x_col_idx,
                     y_col_idx=base_curve.y_col_idx,
+                    y_err_col_idx=base_curve.y_err_col_idx,
                     label=f"{base_curve.label} (Panel {chr(65 + extra_panel)})",
                     color=palette[extra_panel % len(palette)],
                     plot_type=base_curve.plot_type,
@@ -2403,6 +2407,9 @@ class MainWindow(QMainWindow):
             graph.x_title = ws.get_column(primary_x_idx).display_label
         if target_y_indices and ws.get_column(target_y_indices[0]):
             graph.y_title = ws.get_column(target_y_indices[0]).display_label
+        lower_y = ws.get_column(target_y_indices[1 if len(target_y_indices) > 1 else 0])
+        if lower_y:
+            graph.y_bottom_title = lower_y.display_label
 
         self.project.graphs.append(graph)
         self._on_explorer_item_activated("graph", graph.title, graph.id)
@@ -2426,14 +2433,15 @@ class MainWindow(QMainWindow):
             col_x.fill_sequence(start=-10.0, step=0.1, count=201)
             col_y = Column(name="B", long_name=f"f(x) = {expr}", role=ColumnRole.Y)
             ws.columns = [col_x, col_y]
-            wb.sheets.append(ws)
 
-            # Evaluate
+            # Replace only the variable x, not the "x" inside names such as exp or max
             try:
-                ws.apply_formula(1, expr.replace("x", "col('A')"))
+                ws.apply_formula(1, re.sub(r"\bx\b", "col('A')", expr))
             except Exception as e:
                 QMessageBox.critical(self, "Function Evaluation Error", str(e))
                 return
+            # Added only once it works, so a mistyped function leaves no empty sheet behind
+            wb.sheets.append(ws)
 
             # Plot
             graph = GraphModel(title=f"FuncPlot_{len(self.project.graphs) + 1}", plot_type="line")

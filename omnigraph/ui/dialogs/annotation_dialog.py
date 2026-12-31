@@ -155,8 +155,8 @@ class AnnotationDialog(QDialog):
             self.line_style.setCurrentIndex(max(0, self.line_style.findData(annotation.get("style", "--"))))
             form.addRow("Line style", self.line_style)
         if self.kind != "band":
-            self.width = self._number(0.1, 20, annotation.get("line_width", 1.2), decimals=1, suffix=" pt")
-            form.addRow("Line width", self.width)
+            self.line_width = self._number(0.1, 20, annotation.get("line_width", 1.2), decimals=1, suffix=" pt")
+            form.addRow("Line width", self.line_width)
         if self.kind in {"fit", "band"}:
             self.opacity = self._number(0, 100, annotation.get("alpha", 1) * 100, decimals=0, suffix="%")
             form.addRow("Opacity", self.opacity)
@@ -249,7 +249,7 @@ class AnnotationDialog(QDialog):
             if self.kind in {"fit", "ref_line"}:
                 updated["style"] = self.line_style.currentData()
             if self.kind != "band":
-                updated["line_width"] = self.width.value()
+                updated["line_width"] = self.line_width.value()
             if self.kind == "ref_line":
                 updated["value"] = self.value.value()
             if self.kind in {"fit", "band"}:

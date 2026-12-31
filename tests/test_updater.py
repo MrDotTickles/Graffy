@@ -4,6 +4,7 @@ Tests version comparison, manifest parsing, cloud URL normalization, and UpdateD
 """
 
 import os
+import sys
 import json
 import tempfile
 import pytest
@@ -206,8 +207,11 @@ def test_github_manifest_parsing():
         # Verify platform specific download selection
         if os.name == "nt":
             assert "Windows" in info.download_url
+        elif sys.platform == "darwin":
+            assert "macOS" in info.download_url
         else:
-            assert "macOS" in info.download_url or "Windows" in info.download_url
+            # This release has no Linux file, so no wrong-platform download is offered
+            assert info.download_url == ""
     finally:
         if os.path.exists(temp_path):
             os.remove(temp_path)

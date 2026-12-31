@@ -34,8 +34,11 @@ class SignalProcessor:
         w = max(1, min(window_size, len(y)))
         if w == 1:
             return y.copy()
-        box = np.ones(w) / w
-        return np.convolve(y, box, mode="same")
+        # Near the ends, divide by the number of points actually inside the window.
+        # Dividing by w there would treat the missing points as zeros.
+        box = np.ones(w)
+        counts = np.convolve(np.ones(len(y)), box, mode="same")
+        return np.convolve(y, box, mode="same") / counts
 
     @staticmethod
     def gaussian_filter(y: np.ndarray, sigma: float = 2.0) -> np.ndarray:

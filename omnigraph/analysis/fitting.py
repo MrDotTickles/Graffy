@@ -158,11 +158,17 @@ class CurveFitter:
 
         # 95% Confidence Bands & Prediction Bands
         t_val = stats.t.ppf(0.975, dof) if dof > 0 else 1.96
-        x_bar = np.mean(x_sub)
-        s_xx = np.sum((x_sub - x_bar) ** 2)
+        if fix_intercept:
+            # Only the slope is estimated, so the band closes to zero width at x = 0
+            s_xx = np.sum(x_sub ** 2)
+            leverage = x_dense ** 2 / s_xx if s_xx > 0 else np.zeros_like(x_dense)
+        else:
+            x_bar = np.mean(x_sub)
+            s_xx = np.sum((x_sub - x_bar) ** 2)
+            leverage = 1.0 / n + (x_dense - x_bar) ** 2 / s_xx if s_xx > 0 else np.zeros_like(x_dense)
         if s_xx > 0:
-            se_fit = rmse * np.sqrt(1.0 / n + ((x_dense - x_bar) ** 2) / s_xx)
-            se_pred = rmse * np.sqrt(1.0 + 1.0 / n + ((x_dense - x_bar) ** 2) / s_xx)
+            se_fit = rmse * np.sqrt(leverage)
+            se_pred = rmse * np.sqrt(1.0 + leverage)
             conf_low = y_dense - t_val * se_fit
             conf_high = y_dense + t_val * se_fit
             pred_low = y_dense - t_val * se_pred

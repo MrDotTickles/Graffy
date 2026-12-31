@@ -419,6 +419,9 @@ def apply_theme_to_axes(ax, theme_name: str, box_frame: bool = True, tick_direct
             right=right_ticks,
         )
 
+    if tick_direction == "none":
+        ax.tick_params(axis="both", which="both", bottom=False, top=False, left=False, right=False)
+
     # Facecolor
     ax.set_facecolor(theme["axes.facecolor"])
 

@@ -249,7 +249,11 @@ class PlotManager:
             )
             if self.ax2:
                 self.ax2.spines["right"].set_visible(True)
-                self.ax2.tick_params(axis="y", direction=self.model.tick_direction, color=lbl_color, labelcolor=lbl_color)
+                self.ax2.tick_params(axis="y", color=lbl_color, labelcolor=lbl_color)
+                if self.model.tick_direction == "none":
+                    self.ax2.tick_params(axis="y", which="both", right=False)
+                else:
+                    self.ax2.tick_params(axis="y", direction=self.model.tick_direction)
                 self.ax2.spines["right"].set_color(lbl_color)
             self.ax.set_xlabel(self.model.x_title, color=lbl_color, fontweight="bold" if "Classic" in self.model.theme else "normal")
             self.axes = [self.ax]
